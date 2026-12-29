@@ -9,3 +9,5 @@
 
 # other
 /backup
+*.png
+*.jpg
