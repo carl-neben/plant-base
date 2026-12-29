@@ -1,0 +1,13 @@
+[package]
+name = "plant-base"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8.9"
+chrono = "0.4.46"
+maud = { version = "0.28.0", features = ["axum"] }
+serde = { version = "1.0.230", features = ["derive"] }
+sqlx = { version = "0.9.1", features = ["sqlite", "runtime-tokio", "chrono"] }
+thiserror = "2.0.27"
+tokio = { version = "1.55.1", features = ["full"] }
