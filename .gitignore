@@ -3,3 +3,9 @@
 
 # sql
 *.db*
+
+# macos
+.DS_Store
+
+# other
+/backup

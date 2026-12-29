@@ -7,8 +7,12 @@ use axum::{
 use maud::{DOCTYPE, Html, html};
 use sqlx::{SqlitePool, sqlite::SqliteConnectOptions};
 
-use crate::error::{Fallible, Result};
+use crate::{
+    codes::data_matrix_svg,
+    error::{Error, Fallible, Result},
+};
 
+mod codes;
 mod error;
 
 #[derive(sqlx::FromRow)]
@@ -20,6 +24,28 @@ struct Plant {
 #[derive(serde::Deserialize)]
 struct NewPlant {
     name: String,
+}
+
+async fn labels(State(db): State<SqlitePool>) -> Result<Html> {
+    let plants: Vec<Plant> = sqlx::query_as("SELECT id, name FROM plants ORDER BY id")
+        .fetch_all(&db)
+        .await?;
+
+    Ok(layout(
+        "Labels",
+        html! {
+            link rel="stylesheet" href="/static/labels.css";
+            button.no-print onclick="print()" { "Print" }
+            div.labels {
+                @for plant in &plants {
+                    div.label {
+                        (data_matrix_svg(plant.id))
+                        (plant.id) " " (plant.name)
+                    }
+                }
+            }
+        },
+    ))
 }
 
 async fn index(State(db): State<SqlitePool>) -> Result<Html> {
@@ -37,10 +63,15 @@ async fn index(State(db): State<SqlitePool>) -> Result<Html> {
                     input name="name" required;
                     button { "Add" }
                 }
+
+                video #camera playsinline muted {}
+                button #start { "Scan" }
+                script type="module" src="/camera.js" defer {}
+
                 ul {
                     @for plant in &plants {
                         li {
-                            (plant.name)
+                            (plant.name) "/" (plant.id)
                                 form method="post" action={ "/plants/" (plant.id) "/delete" } {
                                     button { "Delete" }
                                 }
@@ -68,6 +99,40 @@ async fn delete(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Red
     Ok(Redirect::to("/"))
 }
 
+fn layout(title: &str, content: Html) -> Html {
+    html! {
+        (DOCTYPE)
+        html lang="en" {
+            head {
+                meta charset="utf-8";
+                meta name="viewport" content="width=device-width, initial-scale=1";
+                title { (title) }
+            }
+            body { (content) }
+        }
+    }
+}
+
+async fn plant(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Html> {
+    let plant: Plant = sqlx::query_as("SELECT id, name FROM plants WHERE id = ?")
+        .bind(id)
+        .fetch_optional(&db)
+        .await?
+        .ok_or(Error::NotFound)?;
+
+    Ok(layout(
+        &plant.name,
+        html! {
+            a href="/" { "← All plants" }
+            h1 { (plant.name) }
+            p { "Label ID: " (plant.id) }
+            form method="post" action={ "/plants/" (plant.id) "/delete" } {
+                button { "Delete" }
+            }
+        },
+    ))
+}
+
 #[tokio::main]
 async fn main() -> Fallible {
     let options = SqliteConnectOptions::new()
@@ -80,6 +145,18 @@ async fn main() -> Fallible {
         .route("/", get(index))
         .route("/plants", post(create))
         .route("/plants/{id}/delete", post(delete))
+        .route("/plants/{id}", get(plant))
+        .route("/labels", get(labels))
+        .route(
+            "/camera.js",
+            get(|| async {
+                (
+                    [(axum::http::header::CONTENT_TYPE, "text/javascript")],
+                    include_str!("camera.js"),
+                )
+            }),
+        )
+        .nest_service("/static", tower_http::services::ServeDir::new("static"))
         .with_state(db);
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;

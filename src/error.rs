@@ -11,6 +11,9 @@ pub enum Error {
 
     #[error("io error")]
     Io(#[from] std::io::Error),
+
+    #[error("resource not found")]
+    NotFound,
 }
 
 impl IntoResponse for Error {
