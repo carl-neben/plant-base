@@ -53,34 +53,46 @@ async fn index(State(db): State<SqlitePool>) -> Result<Html> {
         .fetch_all(&db)
         .await?;
 
-    Ok(html! {
-        (DOCTYPE)
-        html lang="en" {
-            head { meta charset="utf-8"; title { "Plant-Base(d)" } }
-            body {
-                h1 { "Plant-Base(d)" }
-                form method="post" action="/plants" {
-                    input name="name" required;
+    Ok(layout(
+        "Plant-Base(d)",
+        html! {
+            main {
+                section.hero {
+                    header {
+                        h1 { "Plant-Base(d)" }
+                        a href="/labels" { "Print labels" }
+                    }
+                    // hidden until the camera delivers a picture
+                    video #camera playsinline muted hidden onloadedmetadata="this.hidden = false" {}
+                    button #start_camera { "Scan a label" }
+                    script type="module" src="/camera.js" defer {}
+                }
+
+                form.add method="post" action="/plants" {
+                    input name="name" placeholder="Name of a new plant" aria-label="Name of a new plant" required;
                     button { "Add" }
                 }
 
-                video #camera playsinline muted {}
-                button #start { "Scan" }
-                script type="module" src="/camera.js" defer {}
-
-                ul {
-                    @for plant in &plants {
-                        li {
-                            (plant.name) "/" (plant.id)
-                                form method="post" action={ "/plants/" (plant.id) "/delete" } {
-                                    button { "Delete" }
+                @if plants.is_empty() {
+                    p.empty { "No plants yet. Add your first one above." }
+                } @else {
+                    ul.plants {
+                        @for plant in &plants {
+                            li {
+                                a href={ "/plants/" (plant.id) } {
+                                    (plant.name)
+                                    span.id { "#" (plant.id) }
                                 }
+                                form method="post" action={ "/plants/" (plant.id) "/delete" } {
+                                    button.danger { "Delete" }
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-    })
+        },
+    ))
 }
 
 async fn create(State(db): State<SqlitePool>, Form(new): Form<NewPlant>) -> Result<Redirect> {
@@ -107,6 +119,7 @@ fn layout(title: &str, content: Html) -> Html {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { (title) }
+                link rel="stylesheet" href="/static/style.css";
             }
             body { (content) }
         }
@@ -123,11 +136,16 @@ async fn plant(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Html
     Ok(layout(
         &plant.name,
         html! {
-            a href="/" { "← All plants" }
-            h1 { (plant.name) }
-            p { "Label ID: " (plant.id) }
-            form method="post" action={ "/plants/" (plant.id) "/delete" } {
-                button { "Delete" }
+            main {
+                a href="/" { "← All plants" }
+                article.plant {
+                    (data_matrix_svg(plant.id))
+                    h1 { (plant.name) }
+                    p { "Label ID: " (plant.id) }
+                    form method="post" action={ "/plants/" (plant.id) "/delete" } {
+                        button.danger { "Delete" }
+                    }
+                }
             }
         },
     ))
