@@ -2,6 +2,8 @@
 
 A small web app to manage a plant collection with scannable labels, built with Rust, `axum`, SQLite (`sqlx`) and `maud`.
 
+![Plant-Base(d): the plant list and a single plant with its label](docs/screenshot.png)
+
 ## Setup
 
 You need Rust and _wasm-pack_:
