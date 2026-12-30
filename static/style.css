@@ -11,34 +11,78 @@
   --danger: #a5382b;
 }
 
+main .sideset {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+main .sideset button {
+  white-space: nowrap;
+}
+
 @media screen {
-  body { background: var(--page); color: var(--text); }
+  body {
+    background: var(--page);
+    color: var(--text);
+  }
 }
 
 main {
   max-width: 40rem;
   margin: 0 auto;
   padding: 1.25rem 1rem 4rem;
-  font: 1rem/1.5 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  font:
+    1rem/1.5 ui-rounded,
+    "SF Pro Rounded",
+    system-ui,
+    sans-serif;
 }
-main, main * { box-sizing: border-box; }
-main form { margin: 0; }
-main a { color: var(--leaf); }
-main [hidden] { display: none; }
+main,
+main * {
+  box-sizing: border-box;
+}
+main form {
+  margin: 0;
+}
+main a {
+  color: var(--leaf);
+}
+main [hidden] {
+  display: none;
+}
 
 /* controls */
-main input, main button {
+main input,
+main button {
   min-height: 2.75rem;
   padding: 0 1.1rem;
   border: 1px solid transparent;
   border-radius: 0.75rem;
   font: inherit;
 }
-main button { font-weight: 600; background: var(--leaf); color: white; cursor: pointer; }
-main button:hover { background: var(--leaf-dark); }
-main :focus-visible { outline: 3px solid var(--sprout); outline-offset: 2px; }
-main button.danger { background: transparent; color: var(--danger); }
-main button.danger:hover { background: #f8e6e2; }
+main button {
+  font-weight: 600;
+  background: var(--leaf);
+  color: white;
+  cursor: pointer;
+}
+main button:hover {
+  background: var(--leaf-dark);
+}
+main :focus-visible {
+  outline: 3px solid var(--sprout);
+  outline-offset: 2px;
+}
+main button.danger {
+  background: transparent;
+  color: var(--danger);
+}
+main button.danger:hover {
+  background: #f8e6e2;
+}
 
 /* green panel at the top of the home page */
 main .hero {
@@ -47,22 +91,74 @@ main .hero {
   background: var(--leaf);
   color: white;
 }
-main .hero header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
-main .hero h1 { margin: 0; font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.1; letter-spacing: -0.02em; }
-main .hero header a { color: var(--sprout); white-space: nowrap; }
-main .hero video { display: block; width: 100%; margin-top: 1.25rem; border-radius: 1rem; background: black; }
-main .hero video[hidden] { display: none; }
-main #start_camera { width: 100%; margin-top: 1.25rem; min-height: 3.25rem; background: var(--sprout); color: var(--leaf-dark); }
-main #start_camera:hover { background: #d6efa9; }
+main .hero header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+main .hero h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+main .hero header a {
+  color: var(--sprout);
+  white-space: nowrap;
+}
+main .hero video {
+  display: block;
+  width: 100%;
+  margin-top: 1.25rem;
+  border-radius: 1rem;
+  background: black;
+}
+main .hero video[hidden] {
+  display: none;
+}
+main #start_camera {
+  width: 100%;
+  margin-top: 1.25rem;
+  min-height: 3.25rem;
+  background: var(--sprout);
+  color: var(--leaf-dark);
+}
+main #start_camera:hover {
+  background: #d6efa9;
+}
 
 /* add a plant */
-main .add { display: flex; gap: 0.5rem; margin: 1.25rem 0; }
-main .add input { flex: 1; min-width: 0; background: var(--card); border-color: var(--line); color: var(--text); }
+main .add {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0;
+}
+main .add input {
+  flex: 1;
+  min-width: 0;
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--text);
+}
 
 /* plant list */
-main .plants { list-style: none; margin: 0; padding: 0; border-radius: 1.25rem; background: var(--card); overflow: hidden; }
-main .plants li { display: flex; align-items: center; padding-right: 0.5rem; }
-main .plants li + li { border-top: 1px solid var(--line); }
+main .plants {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 1.25rem;
+  background: var(--card);
+  overflow: hidden;
+}
+main .plants li {
+  display: flex;
+  align-items: center;
+  padding-right: 0.5rem;
+}
+main .plants li + li {
+  border-top: 1px solid var(--line);
+}
 main .plants a {
   flex: 1;
   min-width: 0;
@@ -75,13 +171,63 @@ main .plants a {
   text-decoration: none;
   overflow-wrap: anywhere;
 }
-main .plants a:hover { color: var(--leaf); text-decoration: underline; }
-main .plants a:focus-visible { outline-offset: -3px; outline-color: var(--leaf); }
-main .id { color: var(--muted); font-weight: 400; white-space: nowrap; }
-main .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+main .plants a:hover {
+  color: var(--leaf);
+  text-decoration: underline;
+}
+main .plants a:focus-visible {
+  outline-offset: -3px;
+  outline-color: var(--leaf);
+}
+main .id {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+main .empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
 
 /* single plant */
-main .plant { margin-top: 1rem; padding: 2rem 1.5rem; border-radius: 1.5rem; background: var(--card); text-align: center; }
-main .plant svg { display: block; width: 9rem; margin: 0 auto 1.25rem; }
-main .plant h1 { margin: 0; font-size: clamp(1.7rem, 7vw, 2.4rem); line-height: 1.15; color: var(--leaf); overflow-wrap: anywhere; }
-main .plant p { margin: 0.4rem 0 1.5rem; color: var(--muted); }
+main .plant {
+  margin-top: 1rem;
+  padding: 2rem 1.5rem;
+  border-radius: 1.5rem;
+  background: var(--card);
+  text-align: center;
+}
+main .plant svg {
+  display: block;
+  width: 9rem;
+  margin: 0 auto 1.25rem;
+}
+main .plant h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 7vw, 2.4rem);
+  line-height: 1.15;
+  color: var(--leaf);
+  overflow-wrap: anywhere;
+}
+main .plant p {
+  margin: 0.4rem 0 1.5rem;
+  color: var(--muted);
+}
+
+main .title {
+  flex: 1 1 14rem;
+}
+
+main .title input {
+  width: 100%;
+  padding: 0 0.5rem;
+  background: transparent;
+  color: inherit;
+  text-overflow: ellipsis;
+}
+
+main .title input:hover,
+main .title input:focus {
+  border-color: var(--line);
+}

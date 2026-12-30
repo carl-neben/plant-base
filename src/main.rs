@@ -83,7 +83,9 @@ async fn index(State(db): State<SqlitePool>) -> Result<Html> {
                                     (plant.name)
                                     span.id { "#" (plant.id) }
                                 }
-                                form method="post" action={ "/plants/" (plant.id) "/delete" } {
+                                form method="post" action={ "/plants/" (plant.id) "/delete" }
+                                    onsubmit="return confirm('Delete this plant?')"
+                                {
                                     button.danger { "Delete" }
                                 }
                             }
@@ -93,6 +95,14 @@ async fn index(State(db): State<SqlitePool>) -> Result<Html> {
             }
         },
     ))
+}
+
+async fn water(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Redirect> {
+    sqlx::query("INSERT INTO waterings (plant_id) VALUES (?)")
+        .bind(id)
+        .execute(&db)
+        .await?;
+    Ok(Redirect::to(&format!("/plants/{id}")))
 }
 
 async fn rename(
@@ -147,6 +157,15 @@ async fn plant(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Html
         .await?
         .ok_or(Error::NotFound)?;
 
+    let days: Option<i64> = sqlx::query_scalar(
+        "SELECT CAST(julianday('now', 'localtime', 'start of day')
+                   - julianday(MAX(watered_at), 'localtime', 'start of day') AS INTEGER)
+         FROM waterings WHERE plant_id = ?",
+    )
+    .bind(id)
+    .fetch_one(&db)
+    .await?;
+
     Ok(layout(
         &plant.name,
         html! {
@@ -154,19 +173,42 @@ async fn plant(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Html
                 a href="/" { "← All plants" }
                 article.plant {
                     (data_matrix_svg(plant.id))
-                    h1 { (plant.name) }
-                    p { "Label ID: " (plant.id) }
-                    form.add method="post" action={ "/plants/" (plant.id) "/rename" } {
-                        input name="name" value=(plant.name) aria-label="Plant name" required;
-                        button { "Save" }
+                    div.sideset {
+                        form.title method="post" action={ "/plants/" (plant.id) "/rename" } {
+                            h1 {
+                                input name="name" value=(plant.name) aria-label="Plant name"
+                                    required onchange="this.form.requestSubmit()";
+                            }
+                        }
+                        form method="post" action={ "/plants/" (plant.id) "/water" } {
+                            button { "Log Water" }
+                        }
                     }
-                    form method="post" action={ "/plants/" (plant.id) "/delete" } {
+                    p { "Label ID: " (plant.id) }
+                    p { (format_watered_days_ago(days)) }
+                    form method="post" action={ "/plants/" (plant.id) "/delete" }
+                        onsubmit="return confirm('Delete this plant?')" {
                         button.danger { "Delete" }
                     }
                 }
             }
         },
     ))
+}
+
+fn format_watered_days_ago(days: Option<i64>) -> String {
+    let ago = |n: i64, unit: &str| {
+        let s = if n == 1 { "" } else { "s" };
+        format!("{n} {unit}{s} ago")
+    };
+
+    match days {
+        None => "Never watered".into(),
+        Some(..=0) => "Just watered".into(),
+        Some(d @ 1..=13) => ago(d, "day"),
+        Some(d @ 14..=59) => ago(d / 7, "week"),
+        Some(d) => ago(d / 30, "month"),
+    }
 }
 
 #[tokio::main]
@@ -183,6 +225,7 @@ async fn main() -> Fallible {
         .route("/plants/{id}/delete", post(delete))
         .route("/plants/{id}", get(plant))
         .route("/plants/{id}/rename", post(rename))
+        .route("/plants/{id}/water", post(water))
         .route("/labels", get(labels))
         .route(
             "/camera.js",
