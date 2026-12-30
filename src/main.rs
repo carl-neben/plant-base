@@ -95,6 +95,20 @@ async fn index(State(db): State<SqlitePool>) -> Result<Html> {
     ))
 }
 
+async fn rename(
+    State(db): State<SqlitePool>,
+    Path(id): Path<i64>,
+    Form(new): Form<NewPlant>,
+) -> Result<Redirect> {
+    sqlx::query("UPDATE plants SET name = ? WHERE id = ?")
+        .bind(new.name)
+        .bind(id)
+        .execute(&db)
+        .await?;
+
+    Ok(Redirect::to(&format!("/plants/{id}")))
+}
+
 async fn create(State(db): State<SqlitePool>, Form(new): Form<NewPlant>) -> Result<Redirect> {
     sqlx::query("INSERT INTO plants (name) VALUES (?)")
         .bind(new.name)
@@ -142,6 +156,10 @@ async fn plant(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Html
                     (data_matrix_svg(plant.id))
                     h1 { (plant.name) }
                     p { "Label ID: " (plant.id) }
+                    form.add method="post" action={ "/plants/" (plant.id) "/rename" } {
+                        input name="name" value=(plant.name) aria-label="Plant name" required;
+                        button { "Save" }
+                    }
                     form method="post" action={ "/plants/" (plant.id) "/delete" } {
                         button.danger { "Delete" }
                     }
@@ -164,6 +182,7 @@ async fn main() -> Fallible {
         .route("/plants", post(create))
         .route("/plants/{id}/delete", post(delete))
         .route("/plants/{id}", get(plant))
+        .route("/plants/{id}/rename", post(rename))
         .route("/labels", get(labels))
         .route(
             "/camera.js",
