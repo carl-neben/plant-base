@@ -19,7 +19,11 @@ pub enum Error {
 impl IntoResponse for Error {
     fn into_response(self) -> axum::response::Response {
         eprintln!("an error occurred: {self:?}");
-        StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        let status = match &self {
+            Error::NotFound => StatusCode::NOT_FOUND,
+            _ => StatusCode::INTERNAL_SERVER_ERROR,
+        };
+        (status, self.to_string()).into_response()
     }
 }
 

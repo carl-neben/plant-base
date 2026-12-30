@@ -199,7 +199,7 @@ async fn plant(State(db): State<SqlitePool>, Path(id): Path<i64>) -> Result<Html
 fn format_watered_days_ago(days: Option<i64>) -> String {
     let ago = |n: i64, unit: &str| {
         let s = if n == 1 { "" } else { "s" };
-        format!("{n} {unit}{s} ago")
+        format!("Watered {n} {unit}{s} ago")
     };
 
     match days {

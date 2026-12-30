@@ -27,6 +27,7 @@ async function read() {
 
     if (code !== undefined) {
       location.href = "/plants/" + encodeURIComponent(code);
+      return; // so the camera doesn't keep scanning.
     }
 
     await new Promise((r) => setTimeout(r, 100)); // re-read every 100 ms
